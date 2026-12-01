@@ -92,7 +92,8 @@ Outputs: `critical`, `high`, `medium`, `low`, `report-url`, `sarif-file`.
 
 The action runs `pmx scan --source github-action`: it catalogues the packages under `path` (lock
 files, and installed packages when the dependencies were installed before the step), uploads the
-catalogue to Prodman and waits for the result. Each finding at or above `fail-on` is an `::error`
+catalogue to Prodman and waits for the result (a folder with no packages is not uploaded: the step
+passes and the job summary says *nothing to check*). Each finding at or above `fail-on` is an `::error`
 annotation on its lock file or manifest, the others listed are `::warning`s; the job summary lists
 them with links to Prodman's vulnerability library. Upload the SARIF file with
 `github/codeql-action/upload-sarif` (needs `permissions: security-events: write`) to see the

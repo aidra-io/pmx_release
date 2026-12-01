@@ -102,5 +102,6 @@ runs:
         [ "${#folders[@]}" -gt 0 ] || args+=(.)
 
         # pmx writes the outputs, the annotations and the job summary itself. Exit codes pass
-        # through: 0 clean, 1 findings at or above fail-on, 2 usage, 3 upload/auth/network.
+        # through: 0 clean or nothing to check (no packages: no upload, the summary says so),
+        # 1 findings at or above fail-on, 2 usage, 3 upload/auth/network/timeout.
         "${PMX_BIN:-pmx}" "${args[@]}"
