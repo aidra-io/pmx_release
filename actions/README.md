@@ -57,6 +57,21 @@ Inputs: `file` (required), `prodman-url` (required), `bucket` (required), `token
 `pmx-version`.
 Outputs: `release-id`, `release-url`, `rollout-id`, `rollout-status`, `rollout-url`.
 
+Check out with full history (`actions/checkout` with `fetch-depth: 0`) in the publish job. The
+changelog and the commit metadata prodman's delivery (DORA lead-time) report reads
+(`first_commit_at`, `commit_count` since the previous release, `branch`, and the PR number, URL and
+merge time from the event payload) need the previous release's commit. With the default depth 1,
+pmx deepens the clone once by 200 commits; if the previous release is still out of reach, the count
+and first commit cover only the fetched commits and are marked as a lower bound
+(`commit_range_partial`). No GitHub API call is made: on a `push` to the default branch the PR is
+taken from the merge commit subject (`Merge pull request #N` or `… (#N)`).
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0 # full history: exact changelog and lead times
+```
+
 ## deploy
 
 Inputs: `prodman-url`, `bucket`, `token` / `auth`, `ref` (`<application>/<component>@<version>`),

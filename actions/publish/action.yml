@@ -33,7 +33,7 @@ inputs:
     description: Release notes
     default: ""
   changelog:
-    description: "auto, none or a file"
+    description: "auto, none or a file (auto also sends the commit count and first commit time since the previous release; check out with fetch-depth: 0 for exact values)"
     default: auto
   deploy-to:
     description: Environment to deploy to after publishing
