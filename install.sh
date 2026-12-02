@@ -10,6 +10,9 @@
 #
 #   curl -fsSL https://pmx.aidra.io/install.sh | sh
 #   curl -fsSL …/install.sh | sh -s -- --dry-run
+#   curl -fsSL https://pmx.aidra.io/install.sh | PRODMAN_URL=https://pmx.aidra.io \
+#       PMX_PUBLIC_KEY=<public> PMX_SECRET_KEY=<secret> PMX_ALIAS=vitruvian-app sh
+#     (a host an auto-scaling group replaces: docs/install.md, Auto-scaling groups)
 #
 # Releases are public (02-decisions D-30): no token is needed to download them.
 #
@@ -27,8 +30,8 @@ PROG="pmx install"
 # pmx binary ("<platform>=<sha256> …"). Empty in the repository copy. Check this script by
 # hand with: minisign -Vm install.sh -P <key> (key: docs/install.md).
 PMX_SIGNING_KEYS="RWRu5PCt5yCSpMbA05EfMQAiknfqoxtbIZwE0tSCw5iRhpJht/4gboqm"
-PMX_RELEASE_VERSION="9.47.1"
-PMX_RELEASE_SHA256S="linux-x64=6d1d5a1f135265b4fc84202987755619e85c663c3914bb1913dd7a7fdb0c20e9 linux-arm64=41e61ecf4454b8ff2b413076e384dd7116f7feb85adddb38321dad2da05e5eb9 linux-x64-musl=64200325b342150d72147f5c0edf8cee7a63f82111b1bd5e9709d3d46a7f7b86 linux-arm64-musl=cae2a88d2aed8246005ca91ec6df629045bf253634d773452697f55882d49d67 linux-armhf=dbfaa7f804c25be74b4efa9476ac20f77ca3702656df54bfc7ce6c89d37b6406 darwin-x64=9be0dea67e4c29c35afecef39c39426ad3d55ac1dfe047b7115bdecf3b2d0fb6 darwin-arm64=19317323986b4458f5fb7f590e486ca1740f06eed21283981ce265837a1cdc0a"
+PMX_RELEASE_VERSION="9.48.0"
+PMX_RELEASE_SHA256S="linux-x64=3dd46afa37768517b7e60e5b3eb850603bc07a5da54920f8132948a1d82eb6f9 linux-arm64=ba1e3e9fb7d9b4de8938c5ec542b1d7b0035e8f009a21f5f49dfd40c31765706 linux-x64-musl=8f4573c94afef825e6768bda33c7256e2fc2ad704f0ac879eeb36715ab7e2db4 linux-arm64-musl=9cf45906cbea345ab31e6795caf123430e57864346b4505f38c3aa289b9eecee linux-armhf=05ba9c6dd99b6469f71b197bd72eb510dbb0ef1952c2fc088407a3503bd11ebb darwin-x64=b7b3cc62b7572d98e805dca9cf8200a6099fa309c2fe46a7166353c314caa9a9 darwin-arm64=c9da8ba4acbb775dc9d44d370c912cd7e129596d31290095d837b902c109d076"
 
 usage() {
     cat <<'EOF'
@@ -45,6 +48,9 @@ Options:
                      finds it (sudo does not search ~/.local/bin); never replaces another
                      pmx there (env PMX_SUDO_LINK=1)
   --uninstall        stop pmx, remove its service, binary and aliases (keeps the pmx home)
+  --alias <name>     link with this machine alias (env PMX_ALIAS): prodman carries the server
+                     over to a host that replaces this one (an EC2 auto-scaling group), e.g.
+                     vitruvian-app; lowercase letters, digits and hyphens, at most 63
   --print-platform   print the release asset this host needs (e.g. linux-armhf) and exit
   -h, --help         this help
 
@@ -54,7 +60,7 @@ Environment:
   PMX_PLATFORM (force an asset, e.g. linux-x64-musl or linux-armhf),
   PMX_GITHUB_TOKEN (download through the GitHub API, for a private mirror; GITHUB_TOKEN /
   GH_TOKEN are used too, but only when PMX_REPO names another repository),
-  PRODMAN_URL + PMX_PUBLIC_KEY + PMX_SECRET_KEY [+ PMX_MACHINE_NAME] (link to a bucket;
+  PRODMAN_URL + PMX_PUBLIC_KEY + PMX_SECRET_KEY [+ PMX_MACHINE_NAME] [+ PMX_ALIAS] (link to a bucket;
   relinks when the host is linked to another bucket or URL), PMX_HOME (default ~/.pmx, or
   an existing ~/.pm2), PMX_NODE (node used for the service PATH). The PM2_ names
   (PM2_PUBLIC_KEY, PM2_SECRET_KEY, PM2_MACHINE_NAME, PM2_HOME, PM2_NODE) are accepted too;
@@ -72,6 +78,7 @@ OPT_DIR=""
 OPT_BASE=""
 OPT_SETUP=""
 OPT_SUDO_LINK="${PMX_SUDO_LINK:-}"
+OPT_ALIAS=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run | -n) DRY_RUN=1 ;;
@@ -85,11 +92,30 @@ while [ $# -gt 0 ]; do
         --dir=*) OPT_DIR=${1#*=} ;;
         --base-url) [ $# -ge 2 ] || { usage >&2; exit 2; }; OPT_BASE=$2; shift ;;
         --base-url=*) OPT_BASE=${1#*=} ;;
+        --alias) [ $# -ge 2 ] || { usage >&2; exit 2; }; OPT_ALIAS=$2; shift ;;
+        --alias=*) OPT_ALIAS=${1#*=} ;;
         -h | --help) usage; exit 0 ;;
         *) printf '%s: unknown option %s\n' "$PROG" "$1" >&2; usage >&2; exit 2 ;;
     esac
     shift
 done
+
+# The machine alias (50 AG-1083): --alias, else PMX_ALIAS; checked before anything is done.
+# Never left in pmx's environment: passed to `pmx link --alias` only.
+L_ALIAS=${OPT_ALIAS:-${PMX_ALIAS:-}}
+unset PMX_ALIAS
+# [a-z0-9][a-z0-9-]{0,62}, spelt out (a range in a pattern depends on the locale)
+alias_ok() {
+    case $1 in
+        "" | -* | *[!abcdefghijklmnopqrstuvwxyz0123456789-]*) return 1 ;;
+    esac
+    [ "${#1}" -le 63 ]
+}
+if [ -n "$L_ALIAS" ] && ! alias_ok "$L_ALIAS"; then
+    printf '%s: invalid machine alias "%s": use 1 to 63 lowercase letters, digits and hyphens, starting with a letter or a digit (e.g. vitruvian-app)\n' \
+        "$PROG" "$L_ALIAS" >&2
+    exit 2
+fi
 
 # --------------------------------------------------------------------------- helpers
 
@@ -1388,10 +1414,30 @@ root_url() {
     printf '%s' "$_u"
 }
 
+# The saved machine alias (agent.json5 `alias`), empty when none.
+saved_alias() {
+    sed -n 's/.*"alias"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$PMX_HOME/agent.json5" 2>/dev/null | head -n 1
+}
+
+# 50 AG-1083: on a host already linked to the bucket, --alias / PMX_ALIAS sets or changes the
+# saved alias (`pmx link --alias`), which also renames a host still using its generated name.
+set_alias() {
+    [ -n "$L_ALIAS" ] && [ -f "$PMX_HOME/agent.json5" ] || return 0
+    [ "$(saved_alias)" != "$L_ALIAS" ] || return 0
+    say "setting the machine alias to $L_ALIAS"
+    if is_dry; then
+        say "[dry-run] would run: pmx link --alias $L_ALIAS"
+        return 0
+    fi
+    pmx_cmd link --alias "$L_ALIAS" >/dev/null 2>&1 ||
+        warn "pmx link --alias $L_ALIAS failed (see $PMX_HOME/agent.log)"
+}
+
 LINKED=0
 link_prodman() {
     if [ -z "$L_PUBLIC" ] && [ -z "$L_SECRET" ]; then
         [ -f "$PMX_HOME/agent.json5" ] && LINKED=1
+        set_alias
         return 0
     fi
     if [ -z "$L_URL" ] || [ -z "$L_PUBLIC" ] || [ -z "$L_SECRET" ]; then
@@ -1406,24 +1452,26 @@ link_prodman() {
         if [ "$(root_url "$_cur_url")" = "$(root_url "$L_URL")" ]; then
             say "already linked to this bucket"
             LINKED=1
+            set_alias
             return 0
         fi
         say "linked to this bucket at ${_cur_url:-the default server}: relinking to $L_URL"
     elif [ -f "$PMX_HOME/agent.json5" ] && grep -q '"public_key"' "$PMX_HOME/agent.json5" 2>/dev/null; then
         say "linked to another bucket: relinking"
     fi
-    say "linking to $L_URL"
+    say "linking to $L_URL${L_ALIAS:+ as $L_ALIAS}"
     _rc=0
     if is_dry; then
-        say "[dry-run] would run: pmx link <secret> $L_PUBLIC${L_MACHINE:+ $L_MACHINE} --info-node $L_URL"
+        say "[dry-run] would run: pmx link <secret> $L_PUBLIC${L_MACHINE:+ $L_MACHINE} --info-node $L_URL${L_ALIAS:+ --alias $L_ALIAS}"
         LINKED=1
         return 0
     fi
-    if [ -n "$L_MACHINE" ]; then
-        pmx_cmd link "$L_SECRET" "$L_PUBLIC" "$L_MACHINE" --info-node "$L_URL" >/dev/null 2>&1 || _rc=$?
-    else
-        pmx_cmd link "$L_SECRET" "$L_PUBLIC" --info-node "$L_URL" >/dev/null 2>&1 || _rc=$?
-    fi
+    # `set --` builds the optional arguments (POSIX sh has no arrays)
+    set -- link "$L_SECRET" "$L_PUBLIC"
+    [ -z "$L_MACHINE" ] || set -- "$@" "$L_MACHINE"
+    set -- "$@" --info-node "$L_URL"
+    [ -z "$L_ALIAS" ] || set -- "$@" --alias "$L_ALIAS"
+    pmx_cmd "$@" >/dev/null 2>&1 || _rc=$?
     if [ "${_rc:-0}" != 0 ]; then
         warn "pmx link failed (see $PMX_HOME/agent.log)"
     fi
