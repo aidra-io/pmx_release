@@ -124,8 +124,8 @@ Options go after `sh -s --`; environment variables go before `sh` (or are export
 Pin a version:
 
 ```sh
-curl -fsSL https://github.com/aidra-io/pmx_release/releases/download/v9.48.2/install.sh |
-  PMX_VERSION=9.48.2 sh
+curl -fsSL https://github.com/aidra-io/pmx_release/releases/download/v9.49.0/install.sh |
+  PMX_VERSION=9.49.0 sh
 ```
 
 Install somewhere else, binary only:

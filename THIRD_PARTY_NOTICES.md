@@ -210,6 +210,7 @@ not edit by hand.
 - **serde_derive 1.0.229** — MIT OR Apache-2.0 — <https://github.com/serde-rs/serde>
 - **serde_json 1.0.154** — MIT OR Apache-2.0 — <https://github.com/serde-rs/json>
 - **serde_norway 0.9.42** — MIT OR Apache-2.0 — <https://github.com/cafkafk/serde-yaml>
+- **serde_spanned 1.1.3** — MIT OR Apache-2.0 — <https://github.com/toml-rs/toml>
 - **sha1 0.10.7** — MIT OR Apache-2.0 — <https://github.com/RustCrypto/hashes>
 - **sha2 0.10.9** — MIT OR Apache-2.0 — <https://github.com/RustCrypto/hashes>
 - **shlex 2.0.1** — MIT OR Apache-2.0 — <https://github.com/comex/rust-shlex>
@@ -245,6 +246,9 @@ not edit by hand.
 - **tokio-rustls 0.26.6** — MIT OR Apache-2.0 — <https://github.com/rustls/tokio-rustls>
 - **tokio-tungstenite 0.28.0** — MIT — <https://github.com/snapview/tokio-tungstenite>
 - **tokio-util 0.7.20** — MIT — <https://github.com/tokio-rs/tokio>
+- **toml 1.2.3+spec-1.1.0** — MIT OR Apache-2.0 — <https://github.com/toml-rs/toml>
+- **toml_datetime 1.1.3+spec-1.1.0** — MIT OR Apache-2.0 — <https://github.com/toml-rs/toml>
+- **toml_parser 1.1.7+spec-1.1.0** — MIT OR Apache-2.0 — <https://github.com/toml-rs/toml>
 - **tower 0.5.3** — MIT — <https://github.com/tower-rs/tower>
 - **tower-http 0.6.11** — MIT — <https://github.com/tower-rs/tower-http>
 - **tower-layer 0.3.3** — MIT — <https://github.com/tower-rs/tower>
@@ -270,6 +274,7 @@ not edit by hand.
 - **walkdir 2.5.0** — Unlicense OR MIT — <https://github.com/BurntSushi/walkdir>
 - **want 0.3.2** — MIT — <https://github.com/seanmonstar/want>
 - **webpki-roots 1.0.12** — CDLA-Permissive-2.0 — <https://github.com/rustls/webpki-roots>
+- **winnow 1.0.5** — MIT — <https://github.com/winnow-rs/winnow>
 - **x25519-dalek 2.0.1** — BSD-3-Clause — <https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek>
 - **x509-parser 0.18.1** — MIT OR Apache-2.0 — <https://github.com/rusticata/x509-parser.git>
 - **xattr 1.6.1** — MIT OR Apache-2.0 — <https://github.com/Stebalien/xattr>
@@ -4949,6 +4954,33 @@ SOFTWARE.
 
 ### MIT License
 
+Used by: serde_spanned 1.1.3, toml 1.2.3+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0
+
+````text
+Copyright (c) Individual contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+````
+
+### MIT License
+
 Used by: num-conv 0.2.2
 
 ````text
@@ -5877,6 +5909,32 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+
+````
+
+### MIT License
+
+Used by: winnow 1.0.5
+
+````text
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ````
 

@@ -30,8 +30,8 @@ PROG="pmx install"
 # pmx binary ("<platform>=<sha256> …"). Empty in the repository copy. Check this script by
 # hand with: minisign -Vm install.sh -P <key> (key: docs/install.md).
 PMX_SIGNING_KEYS="RWRu5PCt5yCSpMbA05EfMQAiknfqoxtbIZwE0tSCw5iRhpJht/4gboqm"
-PMX_RELEASE_VERSION="9.48.2"
-PMX_RELEASE_SHA256S="linux-x64=b94377579932599ba8bf54b9da2be5aeb09ded3bd4632f9dc6a217e5534a3a47 linux-arm64=4053328522791dccf2fbecd83bd16f9afa0cd3b1074332939fd964c440ddbc9a linux-x64-musl=cee9977e542ad535c8c6dc4ff70d06f912a9512c8d60f415e3c53b1307d64a7b linux-arm64-musl=4c3e3ce3d076b5ae860f88b6749a760133b9231b1cd75bb031b2c7d21c12db29 linux-armhf=14c581617d799ace0b34cafc513939446bc33ce26fbc90e99da2d6381ecebe87 darwin-x64=429492be415a60aa1b33e0abd58d512bfb8a9f761521607438546bfc2245755d darwin-arm64=150ba828783038c2211bd0116e89798b0b4a297605a1381fe18b4aefa26e9e06"
+PMX_RELEASE_VERSION="9.49.0"
+PMX_RELEASE_SHA256S="linux-x64=4b245fbbc232dfccb97301e14a15b1b85864c4c087f9aebed23da84cb936f56f linux-arm64=a070825cfc273dd0090be0adf5abfb7fe88c8d2b96726a1602a916337221b7b5 linux-x64-musl=3583d7cde93bf0d78b679968c6da6bd2df526ecee93730404e7631ad4ec70c4a linux-arm64-musl=855367a5881972f3830324cf85a459234b33a4b00d3ee2b22fb284bf1a9b2c61 linux-armhf=5c199a5cbb63af71627384f66c0e934e7efcf46a8baf00d83a56591a44b97105 darwin-x64=a1c44ca66661adfcbfbd936a42fd9fc323d9e596958658ac5c3f71e1d8b8cc70 darwin-arm64=d3fe440646f03dfff54bfe7105cf7ab751ad1c0d3b7e95ed0bf4fb4417c9e04e"
 
 usage() {
     cat <<'EOF'
@@ -460,6 +460,7 @@ download_verified() {
     fi
     download_notices
     download_web
+    download_scan
 }
 
 # 99 WEB-043: pmx-web, the static-site server, next to pmx (Linux x64/arm64 and macOS, from
@@ -521,6 +522,64 @@ install_web() {
     else
         rm -f "$WEB_BIN.new.$$"
         warn "could not write $WEB_BIN"
+    fi
+}
+
+# 84 SCN-060: pmx-scan, the standalone external website scanner, next to pmx (every platform,
+# from pmx 9.49.0). Best effort like pmx-web: a release without it installs pmx alone. Verified
+# like pmx: the .sha256, then the signature (minisign, else the verified pmx checks it).
+SCAN_BIN="$INSTALL_DIR/pmx-scan"
+SCAN_TMP=""
+scan_era() {
+    _pv=${1%%-*}
+    _pmaj=${_pv%%.*}
+    _prest=${_pv#*.}
+    _pmin=${_prest%%.*}
+    case "$_pmaj$_pmin" in *[!0-9]* | "") return 1 ;; esac
+    [ "$_pmaj" -gt 9 ] || { [ "$_pmaj" -eq 9 ] && [ "$_pmin" -ge 49 ]; }
+}
+download_scan() {
+    scan_era "$VERSION" || return 0
+    _s="pmx-scan-$PLATFORM"
+    for _x in "" .sha256 .minisig; do
+        if [ -n "$GH_TOKEN_VALUE" ] && [ -z "$BASE_URL" ]; then
+            _u=$(api_asset_url "$_s$_x")
+            if [ -z "$_u" ] || ! fetch "$_u" "$TMP/$_s$_x" "application/octet-stream" 2>/dev/null; then
+                warn "no $_s$_x in this release: pmx-scan not installed"
+                return 0
+            fi
+        else
+            fetch "$SRC/$_s$_x" "$TMP/$_s$_x" 2>/dev/null || { warn "no $_s$_x in this release: pmx-scan not installed"; return 0; }
+        fi
+    done
+    _ss=$(awk 'NR == 1 {print tolower($1); exit}' "$TMP/$_s.sha256")
+    [ "$(sha256_of "$TMP/$_s")" = "$_ss" ] || die "checksum mismatch for $_s"
+    _stc=$(sed -n 's/^trusted comment: //p' "$TMP/$_s.minisig" | head -n1)
+    [ "$_stc" = "pmx-release v$VERSION $_s" ] || die "$_s.minisig is for ${_stc#pmx-release }"
+    if have minisign; then
+        _ok=0
+        for _k in $PMX_SIGNING_KEYS; do
+            if minisign -Vq -P "$_k" -m "$TMP/$_s" -x "$TMP/$_s.minisig" >/dev/null 2>&1; then _ok=1; fi
+        done
+        [ "$_ok" = 1 ] || die "bad signature on $_s"
+    elif ! _out=$("$TMP/$ASSET" verify-signature "$TMP/$_s" "$TMP/$_s.minisig" --asset "$_s" --version "$VERSION" 2>&1); then
+        die "${_out:-bad signature on $_s}"
+    fi
+    say "verified the signature of $_s"
+    chmod 755 "$TMP/$_s"
+    SCAN_TMP="$TMP/$_s"
+}
+install_scan() {
+    [ -n "$SCAN_TMP" ] || return 0
+    if is_dry; then
+        say "[dry-run] would install $SCAN_BIN"
+        return 0
+    fi
+    if cp "$SCAN_TMP" "$SCAN_BIN.new.$$" && chmod 755 "$SCAN_BIN.new.$$" && mv -f "$SCAN_BIN.new.$$" "$SCAN_BIN"; then
+        say "installed $SCAN_BIN (external website scans: pmx-scan scan https://example.com)"
+    else
+        rm -f "$SCAN_BIN.new.$$"
+        warn "could not write $SCAN_BIN"
     fi
 }
 
@@ -724,6 +783,7 @@ install_binary() {
     done
     install_notices
     install_web
+    install_scan
 }
 
 # `sudo pmx …` (02 D-96): sudo's secure_path does not include ~/.local/bin, so a user install
@@ -1576,6 +1636,9 @@ do_uninstall() {
     run rm -f "$BIN"
     if [ -e "$WEB_BIN" ]; then
         run rm -f "$WEB_BIN"
+    fi
+    if [ -e "$SCAN_BIN" ]; then
+        run rm -f "$SCAN_BIN"
     fi
     if [ -e "$NOTICES_FILE" ]; then
         run rm -f "$NOTICES_FILE"
