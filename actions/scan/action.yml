@@ -45,6 +45,9 @@ outputs:
   low:
     description: Low findings
     value: ${{ steps.scan.outputs.low }}
+  review:
+    description: Advisories to review (the version could not be resolved to a release; not counted towards fail-on; from pmx 9.51)
+    value: ${{ steps.scan.outputs.review }}
   report-url:
     description: The scan's report in Prodman
     value: ${{ steps.scan.outputs.report-url }}

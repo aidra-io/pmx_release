@@ -88,7 +88,8 @@ Inputs: `token` (required: an API token with the developer role, `${{ secrets.PR
 repository, `owner/repo`), `fail-on` (`critical`; `high`, `medium`, `low`, `none`), `show` (`high`;
 `critical`, `medium`, `low`, `all`), `sarif` (`false`; `true` writes `pmx-scan.sarif`), `timeout`
 (`120s`), `pmx-version` (`pinned`; the scan needs pmx 9.38.0 or later).
-Outputs: `critical`, `high`, `medium`, `low`, `report-url`, `sarif-file`.
+Outputs: `critical`, `high`, `medium`, `low`, `review` (advisories whose version could not be
+resolved to a release, not counted towards `fail-on`; from pmx 9.51), `report-url`, `sarif-file`.
 
 The action runs `pmx scan --source github-action`: it catalogues the packages under `path` (lock
 files, and installed packages when the dependencies were installed before the step), uploads the
