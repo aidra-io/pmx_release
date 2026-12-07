@@ -96,7 +96,10 @@ files, and installed packages when the dependencies were installed before the st
 catalogue to Prodman and waits for the result (a folder with no packages is not uploaded: the step
 passes and the job summary says *nothing to check*). Each finding at or above `fail-on` is an `::error`
 annotation on its lock file or manifest, the others listed are `::warning`s; the job summary lists
-them with links to Prodman's vulnerability library. Upload the SARIF file with
+them with links to Prodman's vulnerability library. A `path` that is a bundled build output (a
+Nuxt/Nitro `.output`, a Next.js standalone folder, an ncc single file) with no lock file gets a
+`::warning` and a note in the job summary (pmx 9.53): point `path` at the source folder with the
+lock file instead. Upload the SARIF file with
 `github/codeql-action/upload-sarif` (needs `permissions: security-events: write`) to see the
 findings in the repository's code scanning alerts:
 
