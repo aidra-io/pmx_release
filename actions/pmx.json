@@ -1,17 +1,17 @@
 {
-  "version": "9.58.0",
+  "version": "9.59.0",
   "assets": {
     "linux-x64": {
-      "sha256": "430a874a8116f6744c422ab5b9335c67fb94331bc5cb19185fb5887d3b8ff1aa"
+      "sha256": "d640e7bb9096763c3c8df3a10457c686e3179ebe9c9afac2b56e70a136d66e57"
     },
     "linux-arm64": {
-      "sha256": "50172ad24cef194741cd73a362e213f800503f5da3c466e8efa0d45d7e4bfec7"
+      "sha256": "20e021fcafc8e33bc5cc365950f4f97757b95c3de07f40d863234659de905f7d"
     },
     "darwin-arm64": {
-      "sha256": "ab1f7cdc6e95a2f257a5245b55dddd087ec1adf43e2ffaa1a6fee07a6b8c3b49"
+      "sha256": "04b7a5e9de958f41b9ef9c198ab8b7fef3c828969f1166863cc08ddf07854601"
     },
     "darwin-x64": {
-      "sha256": "99b8561f5092c850e74fd903ab7aa17b092a74bd28de5bb9eaeada3ee7db0159"
+      "sha256": "3867e63398cb1674abed22a1bdf19f7d70518bc681bb4983e88a82e7fb64d665"
     }
   }
 }
