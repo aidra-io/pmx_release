@@ -7,6 +7,19 @@ darwin-x64, darwin-arm64), `pmx-web` (the same platforms but linux-armhf) and th
 which are used under their own licences. This file reproduces their copyright notices and
 licence texts as those licences require.
 
+## Redistribution of pmx binaries
+
+Draft wording, to be reviewed by a lawyer. You may copy and redistribute the unmodified pmx
+release binaries (`pmx`, `pmx-web`, `pmx-scan` and the `pmx-module-*` service modules, as
+published in the releases of aidra-io/pmx_release), for example inside container images, machine
+images or installers, solely for use with the Prodman service at https://www.aidra.io (including
+its subdomains, such as pmx.aidra.io), and not with any other server or service, provided that:
+(a) you do not modify, reverse-engineer, decompile or disassemble them, except where applicable
+law expressly permits this despite this condition; (b) you do not remove or alter any copyright
+or licence notice; (c) the pmx binary licence (https://github.com/aidra-io/pmx_release/blob/main/LICENSE)
+and this file accompany every redistributed copy; and (d) you pass the binaries on only under
+these same terms and grant no other rights in them. All other rights are reserved.
+
 The QuickJS JavaScript engine (Copyright (c) 2017-2026 Fabrice Bellard, Charlie Gordon, Ben
 Noordhuis and contributors; MIT licence) is compiled into pmx through the `rquickjs-sys` crate;
 its licence is reproduced under that crate below.

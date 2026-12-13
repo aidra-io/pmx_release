@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2026 Mike Warriner. All rights reserved. Proprietary — see LICENSE.
+# Copyright 2026 Mike Warriner. Licensed under the Apache License, Version 2.0 — see https://www.apache.org/licenses/LICENSE-2.0 (SPDX-License-Identifier: Apache-2.0).
 #
 # pmx installer: installs the `pmx` binary with its pm2 compatibility aliases (`pm2`,
 # `pm2-runtime`, `pm2-dev`, `pm2-docker`), hands over from a running pm2 / pm2_prodman / older
@@ -30,8 +30,8 @@ PROG="pmx install"
 # pmx binary ("<platform>=<sha256> …"). Empty in the repository copy. Check this script by
 # hand with: minisign -Vm install.sh -P <key> (key: docs/install.md).
 PMX_SIGNING_KEYS="RWRu5PCt5yCSpMbA05EfMQAiknfqoxtbIZwE0tSCw5iRhpJht/4gboqm"
-PMX_RELEASE_VERSION="9.62.0"
-PMX_RELEASE_SHA256S="linux-x64=831499778c679c819303a6cf9168442b49c88da2a5576603ed736a9e6e78b070 linux-arm64=283bbf03b6c84f83362f2b4170c743dd037af71ea317ae0142e15ede00a788f0 linux-x64-musl=1d0837c867458cfeac138b8491ea8ba88b5bc4e5489c63ade9f10e1ffe235d66 linux-arm64-musl=b54e8fd25b46ab8d0f8142c458b413c48a92595429163fddc3fcbe0843f3f564 linux-armhf=ce50d2a98aabc18ba02d7a5372019c9290ab7c6e21d24bed7d11a8ee9bca9d74 darwin-x64=24c560ded92a28aa52c27c2527f2d012fbd12eed90bc09bf02fbb25158628543 darwin-arm64=7c1f12403a3c3cef456ae30f0d89cc91b0c5b9b6c43b678e1eaaa2cabfff869d"
+PMX_RELEASE_VERSION="9.63.0"
+PMX_RELEASE_SHA256S="linux-x64=fb08a4bc9df57b9124c93bcb0171250b304c1c35c62964987dc58cebda509a50 linux-arm64=cb10f48b1b5a70e7fabbe97992514548c46681fe0ad0b3bf282f917ba6ac4542 linux-x64-musl=659018007d0a9f6c9a4a9da5f7a937dc6f47691e8444f48bdcec9cb13918373e linux-arm64-musl=6134123dc932fcbadfb8f8a89693dc7c962c6a5f6e8a6af08cc3535ce30818fb linux-armhf=edec2386cac169cece035dd15778fdafe0b0175b7ca7b77d593edeee42e3427a darwin-x64=20846cf4bc602c52f486971d7d13807d954d26b8655c5880818634f5775db2a3 darwin-arm64=dee0daba12c2c3e3fbbc1e1ce2063a41585cbf37d887eec67ec4a51dc58ce59a"
 
 usage() {
     cat <<'EOF'
