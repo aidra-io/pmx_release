@@ -166,3 +166,9 @@ failed or rolled back), 2 wait timeout, 3 as documented for `pmx bundle status`.
 `PMX_ACTIONS_RELEASE_BASE` (release download base URL), `PMX_ACTIONS_PMX_JSON` (path of `pmx.json`)
 and `RUNNER_TOOL_CACHE` are read by `_lib/install-pmx.sh` so the installer can be tested against a fake
 release. Do not set them in workflows.
+
+## Licence
+
+The actions (this directory) and the example workflows (`examples/`) are licensed under the Apache
+License, Version 2.0: see `LICENSE` and `NOTICE` in each directory. The pmx binary they install is
+proprietary, under the pmx binary licence in the repository root.

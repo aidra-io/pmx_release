@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Mike Warriner. Licensed for use with pmx; see https://github.com/aidra-io/pmx_release.
+# Copyright 2026 Mike Warriner. Licensed under the Apache License, Version 2.0 — see https://www.apache.org/licenses/LICENSE-2.0 (SPDX-License-Identifier: Apache-2.0).
 # Check the repository's packages for known vulnerabilities in Prodman on every push to main and
 # every pull request: findings are annotated on the files, listed in the job summary with links
 # to Prodman's vulnerability library and uploaded to GitHub code scanning (SARIF). The job fails

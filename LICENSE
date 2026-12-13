@@ -4,25 +4,47 @@ Copyright (c) 2026 Mike Warriner. All rights reserved.
 
 pmx is proprietary software. Its source code is not published.
 
-1. Permitted use. You may download the pmx binaries and installer published in this
-   repository and install and use them, free of charge, on any number of machines, for any
+Scope. This licence covers the pmx binaries (pmx, pmx-web, pmx-scan and the
+pmx-module-* service modules) published in the releases of this repository.
+The source files in this repository, install.sh, the GitHub Actions (actions/),
+the example workflows (examples/), the cloud setup scripts and templates
+(cloud/) and .pre-commit-hooks.yaml, are licensed under the Apache License,
+Version 2.0 instead (see LICENSE-APACHE and the LICENSE file in each of those
+directories).
+
+1. Permitted use. You may download the pmx binaries published in this repository and
+   install and use them, free of charge, on any number of machines, for any
    purpose, including commercial use.
 
-2. Copies. You may copy unmodified binaries and the unmodified installer for your own use
-   and for use within your organisation, for example in a private mirror, a container image
-   or a provisioning script.
+2. Copies. You may copy unmodified binaries for your own use and for use within your
+   organisation, for example in a private mirror, a container image or a provisioning
+   script.
 
-3. Restrictions. You may not:
+3. Redistribution of pmx binaries (draft wording: to be reviewed by a lawyer). You may
+   copy and redistribute the unmodified pmx binaries to third parties, for example inside
+   container images, machine images or installers, solely for use with the Prodman
+   service at https://www.aidra.io (including its subdomains, such as pmx.aidra.io), and
+   not with any other server or service, provided that:
+   (a) you do not modify, reverse-engineer, decompile or disassemble them, except where
+       applicable law expressly permits this despite this condition;
+   (b) you do not remove or alter any copyright or licence notice;
+   (c) this licence accompanies every redistributed copy (THIRD_PARTY_NOTICES.md, which
+       each release installs next to the binary, repeats this section); and
+   (d) you pass the binaries on only under these same terms and grant no other rights in
+       them.
+
+4. Restrictions. You may not:
    (a) modify, adapt, translate or create derivative works of the binaries;
    (b) reverse-engineer, decompile or disassemble the binaries, except to the extent that
        applicable law expressly permits this despite this restriction;
-   (c) sell, rent, sublicense or distribute the binaries to third parties in modified form,
-       or remove or alter any copyright or licence notice.
+   (c) sell, rent or sublicense the binaries, distribute them to third parties in modified
+       form or otherwise than under section 3, or remove or alter any copyright or licence
+       notice.
 
-4. No other rights. All rights not expressly granted are reserved. This licence ends
+5. No other rights. All rights not expressly granted are reserved. This licence ends
    automatically if you breach it.
 
-5. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
    PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE
    FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR

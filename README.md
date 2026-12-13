@@ -21,7 +21,8 @@ Python is needed to run pmx itself — only by the applications it manages.
 ecosystem files, deployments, OpenTelemetry and more.
 
 The binaries are free to download and use (see [Licence](#licence)). The source code is not
-public; this repository holds the releases, this README, the licence and the installer.
+public; this repository holds the releases, this README, the licences, the installer, the GitHub
+Actions and the cloud setup scripts.
 
 ## Contents
 
@@ -261,8 +262,21 @@ yourself if you want it gone (`rm -rf ~/.pm2`).
 
 pmx is proprietary software, © 2026 Mike Warriner. All rights reserved. The binaries
 published here may be downloaded and used free of charge, including commercially; they may
-not be modified, reverse-engineered or redistributed in modified form. See
-[LICENSE](LICENSE) for the full terms. The source code is not public.
+not be modified or reverse-engineered. They may be redistributed unmodified (inside container
+images, machine images or installers) solely for use with the Prodman service at
+https://www.aidra.io, with the licence travelling with each copy. See [LICENSE](LICENSE) for
+the full terms. The source code of pmx is not public.
+
+What is in this repository, and under which licence:
+
+| Part | Licence |
+|---|---|
+| The pmx binaries in the releases (`pmx`, `pmx-web`, `pmx-scan`, `pmx-module-*`) | proprietary: [LICENSE](LICENSE) |
+| `install.sh` | Apache-2.0: [LICENSE-APACHE](LICENSE-APACHE) |
+| The GitHub Actions (`actions/`) and example workflows (`examples/`) | Apache-2.0: `LICENSE` and `NOTICE` in each directory |
+| The cloud setup scripts and Cloud Shell tutorial (`cloud/`) | Apache-2.0: `cloud/LICENSE` and `cloud/NOTICE` |
+| `.pre-commit-hooks.yaml` | Apache-2.0: [LICENSE-APACHE](LICENSE-APACHE) |
+| The client libraries `@aidra/pmx-io`, `@aidra/pmx`, `pmx-io` (Python, the wheels under `simple/`) and the Rust SDK `aidra-pmx-io` | Apache-2.0: `LICENSE` in each package |
 
 The binaries include open-source components (Rust crates and the QuickJS JavaScript engine)
 under MIT, Apache-2.0, BSD, ISC, Zlib, CC0, Unicode and similar permissive licences; those
