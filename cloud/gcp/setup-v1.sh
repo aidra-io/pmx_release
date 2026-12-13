@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Prodman read-only access to Google Cloud (manifest v1). Generated from shared/utils/cloudManifest.ts by `npm run cloud:templates`: do not edit.
+# Copyright 2026 Mike Warriner. Licensed under the Apache License, Version 2.0 — see https://www.apache.org/licenses/LICENSE-2.0 (SPDX-License-Identifier: Apache-2.0).
 #
 # Run it in Cloud Shell (or anywhere gcloud is signed in as a project owner):
 #   bash setup-v1.sh --project my-project

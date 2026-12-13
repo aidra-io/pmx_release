@@ -33,3 +33,4 @@ within a minute and the account turns green.
 <walkthrough-conclusion-trophy></walkthrough-conclusion-trophy>
 
 <!-- Generated from shared/utils/cloudManifest.ts by `npm run cloud:templates`: do not edit. -->
+<!-- Copyright 2026 Mike Warriner. Licensed under the Apache License, Version 2.0 — see https://www.apache.org/licenses/LICENSE-2.0 (SPDX-License-Identifier: Apache-2.0). -->
