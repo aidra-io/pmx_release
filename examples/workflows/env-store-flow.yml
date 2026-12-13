@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Mike Warriner. Licensed for use with pmx; see https://github.com/aidra-io/pmx_release.
+# Copyright 2026 Mike Warriner. Licensed under the Apache License, Version 2.0 — see https://www.apache.org/licenses/LICENSE-2.0 (SPDX-License-Identifier: Apache-2.0).
 # Build a bundle that carries no env and publish it to prodman. The variables live in prodman's
 # env store and reach each server sealed to its host key (pmx 9.11 on the servers): GitHub holds
 # neither the env nor a bundle key, only PRODMAN_TOKEN. Rotate a credential in prodman, then
