@@ -108,6 +108,7 @@ PERMISSIONS=(
   artifactregistry.repositories.getIamPolicy
   cloudfunctions.functions.list
   cloudfunctions.functions.getIamPolicy
+  serviceusage.services.get
   bigquery.datasets.get
   redis.instances.list
   pubsub.topics.list
