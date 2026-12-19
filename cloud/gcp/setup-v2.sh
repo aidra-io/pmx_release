@@ -8,6 +8,8 @@
 # prodman-reader bound to it, and Workload Identity Federation that lets Prodman's AWS role act as that service account,
 # so no key is stored anywhere. --key creates a JSON key instead (the older way). Running it again updates the role.
 # A permission Google Cloud does not allow in a custom role at that level is left out and named at the end.
+# It enables only the APIs its sign-in and the role need (IAM, IAM Credentials, STS, Resource Manager), never those of
+# the services Prodman reads: where Cloud Run, Compute Engine, Cloud SQL or GKE is off, Prodman takes it as not in use.
 #
 # Options:
 #   --project ID          the project (default: the one selected in Cloud Shell); the service account and the federation live here
@@ -142,7 +144,7 @@ while [ $# -gt 0 ]; do
       case "$OPT" in --project) PROJECT="$VALUE" ;; --folder) FOLDER="$VALUE" ;; --org) ORG="$VALUE" ;; *) AWS_PRINCIPAL="$VALUE" ;; esac ;;
     --project=*) PROJECT="${1#*=}"; shift ;;
     --key) MODE=key; shift ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -162,9 +164,8 @@ AWS_ROLE=${AWS_PRINCIPAL##*/}
 SA="${SA_ID}@${PROJECT}.iam.gserviceaccount.com"
 DESCRIPTION="Prodman read-only access (manifest v${MANIFEST_VERSION})"
 
-echo "Enabling the APIs Prodman reads and authenticates with"
-gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com \
-  run.googleapis.com compute.googleapis.com sqladmin.googleapis.com container.googleapis.com --project "$PROJECT"
+echo "Enabling the APIs Prodman signs in and sets up its role with"
+gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com --project "$PROJECT"
 
 if [ -n "$FOLDER" ]; then
   ROLE_SCOPE=(--organization "$ORG"); ROLE_NAME="organizations/${ORG}/roles/${ROLE_ID}"
