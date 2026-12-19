@@ -7,10 +7,11 @@
 # It creates (or updates) the custom role prodmanReader with exactly the permissions Prodman reads with, a service account
 # prodman-reader bound to it, and Workload Identity Federation that lets Prodman's AWS role act as that service account,
 # so no key is stored anywhere. --key creates a JSON key instead (the older way). Running it again updates the role.
+# A permission Google Cloud does not allow in a custom role at that level is left out and named at the end.
 #
 # Options:
 #   --project ID          the project (default: the one selected in Cloud Shell); the service account and the federation live here
-#   --folder ID --org ID  bind the role on a folder instead (the custom role is created in the organisation)
+#   --folder ID --org ID  bind the role on a folder instead (the custom role is created in the organisation, with the organisation reads)
 #   --aws-principal ARN   Prodman's AWS role (default: the hosted Prodman, arn:aws:iam::554857939239:role/prodData007C6C9D-westonparkroleA2DEC5AA-Lxlcrca3xWcL)
 #   --key                 create a service account key instead of the federation
 set -euo pipefail
@@ -27,6 +28,7 @@ PROJECT=""
 FOLDER=""
 ORG=""
 MODE=wif
+# the permissions of the role in a project (or in the organisation)
 PERMISSIONS=(
   run.services.list
   run.services.get
@@ -85,10 +87,6 @@ PERMISSIONS=(
   policyanalyzer.serviceAccountKeyLastAuthenticationActivities.query
   recommender.iamPolicyRecommendations.list
   recommender.iamPolicyInsights.list
-  resourcemanager.organizations.get
-  resourcemanager.organizations.getIamPolicy
-  resourcemanager.folders.list
-  resourcemanager.folders.getIamPolicy
   orgpolicy.policies.list
   compute.networks.list
   compute.subnetworks.list
@@ -129,6 +127,13 @@ PERMISSIONS=(
   monitoring.notificationChannels.list
   securitycenter.findings.list
 )
+# only on an organisation or a folder: a role made in a project cannot hold them (added with --folder … --org …)
+ORG_PERMISSIONS=(
+  resourcemanager.organizations.get
+  resourcemanager.organizations.getIamPolicy
+  resourcemanager.folders.list
+  resourcemanager.folders.getIamPolicy
+)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -141,6 +146,11 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
+command -v gcloud >/dev/null 2>&1 || { echo "gcloud is not installed here: run this in Cloud Shell, or install the Google Cloud CLI" >&2; exit 2; }
+if [ -z "$(gcloud auth list --filter=status:ACTIVE --format='value(account)' 2>/dev/null || true)" ]; then
+  echo "gcloud has no active account: authorise Cloud Shell (click Authorize when it asks) or run: gcloud auth login, then run this script again." >&2
+  exit 2
+fi
 [ -n "$PROJECT" ] || PROJECT=$(gcloud config get-value project 2>/dev/null || true)
 [ -n "$PROJECT" ] || PROJECT="${DEVSHELL_PROJECT_ID:-}"
 [ -n "$PROJECT" ] || { echo "No project: pass --project ID, or select one first with: gcloud config set project ID" >&2; exit 2; }
@@ -150,22 +160,64 @@ if [ -n "$FOLDER" ] && [ -z "$ORG" ]; then echo "--folder needs --org (custom ro
 AWS_ACCOUNT=$(echo "$AWS_PRINCIPAL" | cut -d: -f5)
 AWS_ROLE=${AWS_PRINCIPAL##*/}
 SA="${SA_ID}@${PROJECT}.iam.gserviceaccount.com"
-JOINED=$(IFS=,; echo "${PERMISSIONS[*]}")
 DESCRIPTION="Prodman read-only access (manifest v${MANIFEST_VERSION})"
 
 echo "Enabling the APIs Prodman reads and authenticates with"
 gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com cloudresourcemanager.googleapis.com \
   run.googleapis.com compute.googleapis.com sqladmin.googleapis.com container.googleapis.com --project "$PROJECT"
 
-if [ -n "$FOLDER" ]; then ROLE_SCOPE=(--organization "$ORG"); ROLE_NAME="organizations/${ORG}/roles/${ROLE_ID}"
-else ROLE_SCOPE=(--project "$PROJECT"); ROLE_NAME="projects/${PROJECT}/roles/${ROLE_ID}"; fi
-if gcloud iam roles describe "$ROLE_ID" "${ROLE_SCOPE[@]}" >/dev/null 2>&1; then
-  echo "Updating the custom role $ROLE_NAME"
-  gcloud iam roles update "$ROLE_ID" "${ROLE_SCOPE[@]}" --description "$DESCRIPTION" --permissions "$JOINED" --stage GA --quiet >/dev/null
+if [ -n "$FOLDER" ]; then
+  ROLE_SCOPE=(--organization "$ORG"); ROLE_NAME="organizations/${ORG}/roles/${ROLE_ID}"
+  GRANT=("${PERMISSIONS[@]}" ${ORG_PERMISSIONS[@]+"${ORG_PERMISSIONS[@]}"})
 else
-  echo "Creating the custom role $ROLE_NAME"
-  gcloud iam roles create "$ROLE_ID" "${ROLE_SCOPE[@]}" --title "Prodman reader" --description "$DESCRIPTION" --permissions "$JOINED" --stage GA --quiet >/dev/null
+  ROLE_SCOPE=(--project "$PROJECT"); ROLE_NAME="projects/${PROJECT}/roles/${ROLE_ID}"
+  GRANT=("${PERMISSIONS[@]}")
 fi
+if gcloud iam roles describe "$ROLE_ID" "${ROLE_SCOPE[@]}" >/dev/null 2>&1; then VERB=update; echo "Updating the custom role $ROLE_NAME"
+else VERB=create; echo "Creating the custom role $ROLE_NAME"; fi
+role_call() {
+  if [ "$VERB" = update ]; then
+    gcloud iam roles update "$ROLE_ID" "${ROLE_SCOPE[@]}" --description "$DESCRIPTION" --permissions "$JOINED" --stage GA --quiet
+  else
+    gcloud iam roles create "$ROLE_ID" "${ROLE_SCOPE[@]}" --title "Prodman reader" --description "$DESCRIPTION" --permissions "$JOINED" --stage GA --quiet
+  fi
+}
+# a permission Google Cloud refuses in a custom role at this level is left out (named at the end) and the call tried
+# again; any other error stops here with gcloud's own message
+LEFT_OUT=()
+TRIES=0
+while :; do
+  JOINED=$(IFS=,; echo "${GRANT[*]}")
+  if OUT=$(role_call 2>&1 >/dev/null); then break; fi
+  REFUSED=$(printf '%s\n' "$OUT" | grep -oE "[Pp]ermissions? '?[A-Za-z0-9_./-]+\.[A-Za-z0-9_]+'? (is not valid|is not supported|is invalid|cannot be used|can not be used|is not allowed)" \
+    | sed -E "s/^[Pp]ermissions? '?([^' ]+)'? .*/\1/" | sort -u || true)
+  NEXT=()
+  for P in "${GRANT[@]}"; do
+    if printf '%s\n' "$REFUSED" | grep -qxF -- "$P"; then LEFT_OUT+=("$P"); else NEXT+=("$P"); fi
+  done
+  TRIES=$((TRIES + 1))
+  if [ -z "$REFUSED" ] || [ "${#NEXT[@]}" -eq "${#GRANT[@]}" ] || [ "${#NEXT[@]}" -eq 0 ] || [ "$TRIES" -ge 25 ]; then
+    printf '%s\n' "$OUT" >&2
+    echo "Could not $VERB the custom role $ROLE_NAME (gcloud's answer is above)." >&2
+    exit 1
+  fi
+  echo "  Google Cloud does not allow ${REFUSED//$'\n'/ } in this custom role: leaving it out and trying again"
+  GRANT=("${NEXT[@]}")
+done
+
+notes() {
+  if [ "${#LEFT_OUT[@]}" -gt 0 ]; then
+    echo
+    echo "Left out of the role (Google Cloud does not allow them in a custom role here):"
+    printf '  %s\n' "${LEFT_OUT[@]}"
+    echo "The Prodman checks that need them will show \"needs permission\"."
+  fi
+  if [ -z "$FOLDER" ] && [ "${#ORG_PERMISSIONS[@]}" -gt 0 ]; then
+    echo
+    echo "Not in a project role: the organisation reads (${ORG_PERMISSIONS[*]})."
+    echo "Prodman's organisation checks will show \"needs permission\" unless the role is set up in the organisation (--folder ID --org ID)."
+  fi
+}
 
 if ! gcloud iam service-accounts describe "$SA" --project "$PROJECT" >/dev/null 2>&1; then
   echo "Creating the service account $SA"
@@ -181,6 +233,7 @@ echo "Bound $ROLE_NAME to $SA"
 if [ "$MODE" = key ]; then
   gcloud iam service-accounts keys create prodman-reader.json --iam-account "$SA" --project "$PROJECT"
   echo "Paste the contents of prodman-reader.json in Prodman (Settings › Cloud accounts › Google Cloud › Service account key), then delete the file."
+  notes
   exit 0
 fi
 
@@ -209,4 +262,5 @@ echo "  Provider:         $PROVIDER_ID"
 echo "  Service account:  $SA"
 echo "  Custom role:      $ROLE_NAME"
 echo "  Manifest version: $MANIFEST_VERSION"
+notes
 # hosted Prodman: AWS account 554857939239, role prodData007C6C9D-westonparkroleA2DEC5AA-Lxlcrca3xWcL

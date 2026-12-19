@@ -14,13 +14,15 @@ Click **Next**.
 ## Run the setup script
 
 Click the **Copy to Cloud Shell** button on the command to paste it into the terminal, then press **Enter**.
-If Cloud Shell asks you to authorize, click **Authorize**.
+If Cloud Shell asks you to authorize, click **Authorize**. If the script stops with *gcloud has no active account*,
+Cloud Shell is not authorised yet: run `gcloud auth login` (or click **Authorize** when it asks), then run the command again.
 
 ```sh
 bash cloud/gcp/setup-v1.sh --project "<walkthrough-project-id/>"
 ```
 
-It takes about a minute. Running it again is safe: it updates what is already there.
+It takes about a minute. Running it again is safe: it updates what is already there. If Google Cloud does not allow a
+permission in the custom role, the script leaves it out and names it at the end: the checks that need it show **needs permission** in Prodman.
 
 ## Copy the result into Prodman
 
