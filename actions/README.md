@@ -87,7 +87,8 @@ Inputs: `token` (required: an API token with the developer role, `${{ secrets.PR
 `path` (`.`; several folders one per line or separated by spaces), `project` (default the
 repository, `owner/repo`), `fail-on` (`critical`; `high`, `medium`, `low`, `none`), `show` (`high`;
 `critical`, `medium`, `low`, `all`), `sarif` (`false`; `true` writes `pmx-scan.sarif`), `timeout`
-(`120s`), `pmx-version` (`pinned`; the scan needs pmx 9.38.0 or later).
+(`120s`; passed to pmx as `--timeout`, an exact wait: raise it, e.g. `10m`, for large folders),
+`pmx-version` (`pinned`; the scan needs pmx 9.38.0 or later).
 Outputs: `critical`, `high`, `medium`, `low`, `review` (advisories whose version could not be
 resolved to a release, not counted towards `fail-on`; from pmx 9.51), `report-url`, `sarif-file`.
 
