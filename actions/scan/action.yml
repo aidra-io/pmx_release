@@ -27,8 +27,8 @@ inputs:
     description: "true writes pmx-scan.sarif (for github/codeql-action/upload-sarif)"
     default: "false"
   timeout:
-    description: How long to wait for Prodman's result
-    default: 120s
+    description: "How long to wait for Prodman's result: auto (pmx sizes it to the scan, up to 30m) or a duration such as 10m"
+    default: auto
   pmx-version:
     description: "pinned, latest or an exact pmx version (9.38.0 or later)"
     default: pinned
@@ -88,10 +88,12 @@ runs:
         require_one_of fail-on "$IN_FAIL_ON" critical high medium low none
         require_one_of show "$IN_SHOW" critical high medium low all
         require_one_of sarif "$IN_SARIF" true false
-        [[ $IN_TIMEOUT =~ ^[0-9]+(ms|s|m|h)?$ ]] || die "input 'timeout' must be a duration such as 120s or 5m (got '$IN_TIMEOUT')"
+        [ "$IN_TIMEOUT" = auto ] || [[ $IN_TIMEOUT =~ ^[0-9]+(ms|s|m|h)?$ ]] || die "input 'timeout' must be auto or a duration such as 120s or 5m (got '$IN_TIMEOUT')"
         [ -n "$PRODMAN_BUCKET" ] || unset PRODMAN_BUCKET
 
-        args=(scan --source github-action --fail-on "$IN_FAIL_ON" --timeout "$IN_TIMEOUT")
+        args=(scan --source github-action --fail-on "$IN_FAIL_ON")
+        # auto: pmx's own wait, max(120s, 75s per 1,000 packages), extended while Prodman makes progress (CLI-411)
+        [ "$IN_TIMEOUT" = auto ] || args+=(--timeout "$IN_TIMEOUT")
         if [ "$IN_SHOW" = all ]; then args+=(--all); else args+=(--show "$IN_SHOW"); fi
         [ -z "$IN_PROJECT" ] || args+=(--project "$IN_PROJECT")
         if is_true "$IN_SARIF"; then args+=(--sarif pmx-scan.sarif); fi
