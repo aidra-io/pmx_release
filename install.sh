@@ -30,8 +30,8 @@ PROG="pmx install"
 # pmx binary ("<platform>=<sha256> …"). Empty in the repository copy. Check this script by
 # hand with: minisign -Vm install.sh -P <key> (key: docs/install.md).
 PMX_SIGNING_KEYS="RWRu5PCt5yCSpMbA05EfMQAiknfqoxtbIZwE0tSCw5iRhpJht/4gboqm"
-PMX_RELEASE_VERSION="9.74.0"
-PMX_RELEASE_SHA256S="linux-x64=3db4130d574dfed9952fb4997d80b15fc2610c17f73bd9ab8f6a8c46008bf2bd linux-arm64=beed05ce8b0e0ffe42dcbb1c0c67bca28fb5a90d4edcca409ed13885401be766 linux-x64-musl=6ecd793915ce23b13a4678ae7b27acc17eba8905ef6c9e67616d30cc88cf627c linux-arm64-musl=1fc6d02504e4258a73b82e3da380b212e0fe4f9b4a46ad10d824a92736ae8655 linux-armhf=64e50886d825e0a6a5fee3e1f3fcc9633f259a93502cf43255190fae146fd823 darwin-x64=e09eadd550d33bd3c2804f0e4e4b60da0b56805d02cdf3403c03ba8a7296464f darwin-arm64=0e6d8e750c9f2051dd0b716421f942123db391f7724324ef0db3344cfc189fb9"
+PMX_RELEASE_VERSION="9.75.0"
+PMX_RELEASE_SHA256S="linux-x64=e6a760451fac7f11bae0b240d82f2756e0e789519e0b42dfd98d028abb6e62e2 linux-arm64=27d752106d8fd1ba44fabc27c9eea4404b5e380af28e3b01bfaed8210d743e83 linux-x64-musl=3539b0b8698b22d5318aaceeb8302430b8df64784aa33457c11078cbb714dc35 linux-arm64-musl=5ff7ad9dacba761ebf3a0e97ec6567c6226f97a578c136b16fb8f035b0f1bdc9 linux-armhf=dbfad53dc8c62c73930375fa9f3256bc3f624b57bf069f51bf422f355d46db27 darwin-x64=846ff4301846420ae558c95c79dd06ae2018023d48dfe48d5756d73c353d8d19 darwin-arm64=e8f421287659691e817fa6d7b8403a55ad31a3498885bf53a530ffad6fbd14fd"
 
 usage() {
     cat <<'EOF'
