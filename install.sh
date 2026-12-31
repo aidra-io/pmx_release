@@ -30,8 +30,8 @@ PROG="pmx install"
 # pmx binary ("<platform>=<sha256> …"). Empty in the repository copy. Check this script by
 # hand with: minisign -Vm install.sh -P <key> (key: docs/install.md).
 PMX_SIGNING_KEYS="RWRu5PCt5yCSpMbA05EfMQAiknfqoxtbIZwE0tSCw5iRhpJht/4gboqm"
-PMX_RELEASE_VERSION="9.75.0"
-PMX_RELEASE_SHA256S="linux-x64=0c7b944dfb36bcb2b855c0f43b33bb8450c41c1b4ff77bb2f58c9c0b5dcc2b21 linux-arm64=0ade7205185186bb50df55067e77095fb8d26c564c0b8e38929cdde6bda3ddf7 linux-x64-musl=07ae152f99881d192fa6a173aa96b43491338a904f506adde632e4c34847fde2 linux-arm64-musl=9717955ec428f9db64e392f3c22c07ecb3f91615d262e63413a3f88266c8eef8 linux-armhf=50dd905d4e3f5423978dd54f8720423acc50699d053626b88d0a3a009ef29425 darwin-x64=24b856e7be63dce2bf6d6a516db905dafb25202a02f0f59c9fa4c1e1d3c2938c darwin-arm64=6f4f65a7f000d211798904a0393c20d1dec018b22ebc11c6a8a5eb1450402de6"
+PMX_RELEASE_VERSION="9.76.0"
+PMX_RELEASE_SHA256S="linux-x64=593745e3a75548f1806b318e38bed016b400660d7a4b43b07f58a7aaf46ea9fb linux-arm64=75cca589be0cf4b5ea628781952b7faf1fb506f2dd31de0e7e3b75c40e817895 linux-x64-musl=948db1be0f5a1721ab7cb1f58d44fe9cfac562ad6ad8acf52e6d6ea6e3233af8 linux-arm64-musl=86ce5fcc127f122c895d45fcfd8cd76b1c1ed255440fe6ebedd14d779d28000d linux-armhf=3c33f471eb200b5535ab3ab900c5a4e754925c620cf20ee6e59c719a340c17ce darwin-x64=4f0c57c9f78810d28cc840444ab91e97d43d30cf1608f5f35c2771bd01d13b90 darwin-arm64=63cc86ee282047fd08b0b8b5ae3f26d4b96fa7ddfb68630ba4ae1a2dd19950c8"
 
 usage() {
     cat <<'EOF'
@@ -1172,6 +1172,26 @@ unit_path_problem() {
                 ;;
         esac
     fi
+    # D-111 (pmx 9.76): an nvm version directory pins the version; pmx resolves nvm itself.
+    # Only when the PATH pmx wants has none (an older pmx, pinned with --version, still
+    # writes one: the unit would be rewritten on every run).
+    case ":$WANT_PATH:" in
+        *"/versions/node/"*) ;;
+        *)
+            _ifs=$IFS
+            IFS=:
+            for _d in $_up; do
+                case "$_d" in
+                    */.nvm/versions/node/*/bin | */.nvm/versions/node/*/bin/)
+                        IFS=$_ifs
+                        echo "its PATH pins the nvm version $_d (pmx follows nvm's default itself)"
+                        return 0
+                        ;;
+                esac
+            done
+            IFS=$_ifs
+            ;;
+    esac
     _ifs=$IFS
     IFS=:
     for _d in $_up; do
